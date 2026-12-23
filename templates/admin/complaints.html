@@ -1,0 +1,61 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}Complaints - CampusCare{% endblock %}
+{% block breadcrumb %}Admin Portal{% endblock %}
+{% block page_title %}Complaints{% endblock %}
+{% block notifications_url %}{{ url_for('admin.notifications') }}{% endblock %}
+{% block sidebar_nav %}
+  <a class="sidebar-link" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+  <a class="sidebar-link active" href="{{ url_for('admin.complaints') }}"><i class="bi bi-clipboard-check"></i><span>Complaints</span></a>
+  <a class="sidebar-link" href="{{ url_for('admin.technicians') }}"><i class="bi bi-person-gear"></i><span>Technicians</span></a>
+  <a class="sidebar-link" href="{{ url_for('admin.departments') }}"><i class="bi bi-building"></i><span>Departments</span></a>
+  <a class="sidebar-link" href="{{ url_for('admin.locations') }}"><i class="bi bi-geo-alt"></i><span>Locations</span></a>
+  <a class="sidebar-link" href="{{ url_for('admin.analytics') }}"><i class="bi bi-bar-chart"></i><span>Analytics</span></a>
+  <a class="sidebar-link" href="{{ url_for('algo.lab') }}"><i class="bi bi-cpu"></i><span>Algorithm Lab</span></a>
+  <a class="sidebar-link" href="{{ url_for('admin.notifications') }}"><i class="bi bi-bell"></i><span>Notifications</span></a>
+{% endblock %}
+{% block content %}
+<div class="panel-card">
+  <div class="panel-header"><div><h2 class="panel-title">All complaints</h2><p class="panel-subtitle">Review, approve, and assign reported issues</p></div></div>
+  <div class="filter-bar">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-3"><label class="form-label small">Search</label><input type="text" name="q" class="form-control" placeholder="ID or title" value="{{ q }}"></div>
+      <div class="col-md-2"><label class="form-label small">Status</label>
+        <select name="status" class="form-select"><option value="">All</option>
+          {% for s in ['Submitted','Under Review','Approved','Assigned','Accepted','In Progress','Resolved','Reopened','Rejected'] %}
+          <option value="{{ s }}" {% if status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+        </select></div>
+      <div class="col-md-2"><label class="form-label small">Priority</label>
+        <select name="priority" class="form-select"><option value="">All</option>
+          {% for p in ['Low','Medium','High','Critical'] %}<option value="{{ p }}" {% if priority==p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+        </select></div>
+      <div class="col-md-2"><label class="form-label small">Department</label>
+        <select name="department_id" class="form-select"><option value="">All</option>
+          {% for d in departments %}<option value="{{ d.id }}" {% if department_id==d.id|string %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+        </select></div>
+      <div class="col-md-2"><label class="form-label small">Category</label><input type="text" name="category" class="form-control" placeholder="Category" value="{{ category }}"></div>
+      <div class="col-md-1 d-flex gap-2"><button class="btn btn-brand w-100" type="submit">Go</button></div>
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>ID</th><th>Title</th><th>Department</th><th>Category</th><th>Priority</th><th>Status</th><th>Submitted</th><th></th></tr></thead>
+      <tbody>
+        {% for c in complaints %}
+        <tr>
+          <td class="fw-semibold">{{ c.complaint_code }}</td>
+          <td>{{ c.title }}</td>
+          <td class="text-muted">{{ c.department.name }}</td>
+          <td>{{ c.category }}</td>
+          <td><span class="priority-pill priority-{{ c.priority|lower }}">{{ c.priority }}</span></td>
+          <td><span class="status-pill status-{{ c.status|lower|replace(' ', '-') }}">{{ c.status }}</span></td>
+          <td class="text-muted">{{ c.created_at.strftime('%b %d, %Y') }}</td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-brand" href="{{ url_for('admin.complaint_detail', complaint_id=c.id) }}">Open</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty-state"><i class="bi bi-inbox"></i><p>No complaints match your filters.</p></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

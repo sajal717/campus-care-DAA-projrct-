@@ -1,0 +1,95 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}Admin Dashboard - CampusCare{% endblock %}
+{% block breadcrumb %}Admin Portal{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block notifications_url %}{{ url_for('admin.notifications') }}{% endblock %}
+{% block sidebar_nav %}
+  <a class="sidebar-link active" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+  <a class="sidebar-link" href="{{ url_for('admin.complaints') }}"><i class="bi bi-clipboard-check"></i><span>Complaints</span></a>
+  <a class="sidebar-link" href="{{ url_for('admin.technicians') }}"><i class="bi bi-person-gear"></i><span>Technicians</span></a>
+  <a class="sidebar-link" href="{{ url_for('admin.departments') }}"><i class="bi bi-building"></i><span>Departments</span></a>
+  <a class="sidebar-link" href="{{ url_for('admin.locations') }}"><i class="bi bi-geo-alt"></i><span>Locations</span></a>
+  <a class="sidebar-link" href="{{ url_for('admin.analytics') }}"><i class="bi bi-bar-chart"></i><span>Analytics</span></a>
+  <a class="sidebar-link" href="{{ url_for('algo.lab') }}"><i class="bi bi-cpu"></i><span>Algorithm Lab</span></a>
+  <a class="sidebar-link" href="{{ url_for('admin.notifications') }}"><i class="bi bi-bell"></i><span>Notifications</span></a>
+{% endblock %}
+{% block content %}
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon bg-soft-blue"><i class="bi bi-clipboard-data"></i></div><div><div class="stat-label">Total complaints</div><div class="stat-value">{{ total }}</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon bg-soft-amber"><i class="bi bi-hourglass-split"></i></div><div><div class="stat-label">Pending review</div><div class="stat-value">{{ pending }}</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon bg-soft-purple"><i class="bi bi-tools"></i></div><div><div class="stat-label">In progress</div><div class="stat-value">{{ in_progress }}</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon bg-soft-green"><i class="bi bi-check2-circle"></i></div><div><div class="stat-label">Resolved</div><div class="stat-value">{{ resolved }}</div></div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="panel-card">
+      <div class="panel-header"><div><h2 class="panel-title">Recent complaints</h2><p class="panel-subtitle">Latest issues reported across campus</p></div><a href="{{ url_for('admin.complaints') }}" class="btn btn-sm btn-outline-brand">View all</a></div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>ID</th><th>Title</th><th>Category</th><th>Priority</th><th>Status</th><th>Date</th><th></th></tr></thead>
+          <tbody>
+            {% for c in recent %}
+            <tr>
+              <td class="fw-semibold">{{ c.complaint_code }}</td>
+              <td>{{ c.title }}</td>
+              <td class="text-muted">{{ c.category }}</td>
+              <td><span class="priority-pill priority-{{ c.priority|lower }}">{{ c.priority }}</span></td>
+              <td><span class="status-pill status-{{ c.status|lower|replace(' ', '-') }}">{{ c.status }}</span></td>
+              <td class="text-muted">{{ c.created_at.strftime('%b %d, %Y') }}</td>
+              <td class="text-end"><a class="btn btn-sm btn-outline-brand" href="{{ url_for('admin.complaint_detail', complaint_id=c.id) }}">Review</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-center py-4 text-muted">No complaints found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="panel-card h-100">
+      <div class="panel-header"><div><h2 class="panel-title">By status</h2><p class="panel-subtitle">Complaint distribution</p></div></div>
+      <div class="panel-body">
+        {% set total_s = by_status|sum(attribute=1) %}
+        {% for s, count in by_status %}
+        <div class="mb-3">
+          <div class="d-flex justify-content-between small mb-1"><span>{{ s }}</span><span class="text-muted">{{ count }}</span></div>
+          <div class="progress" style="height: 7px;">
+            <div class="progress-bar progress-brand" style="width: {{ (count / total_s * 100) if total_s else 0 }}%"></div>
+          </div>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No data yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="panel-card">
+  <div class="panel-header"><div><h2 class="panel-title">Technician availability</h2><p class="panel-subtitle">Current workload and status</p></div><a href="{{ url_for('admin.technicians') }}" class="btn btn-sm btn-outline-brand">Manage</a></div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Name</th><th>Skills</th><th>Availability</th><th>Workload</th></tr></thead>
+      <tbody>
+        {% for t in techs %}
+        <tr>
+          <td class="fw-semibold">{{ t.name }}</td>
+          <td class="text-muted">{{ t.skills }}</td>
+          <td>{% if t.is_available %}<span class="status-pill status-resolved">Available</span>{% else %}<span class="status-pill status-rejected">Unavailable</span>{% endif %}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="progress flex-grow-1" style="height:7px; max-width:140px;"><div class="progress-bar progress-brand" style="width: {{ (t.current_workload_hours / t.max_daily_hours * 100) if t.max_daily_hours else 0 }}%"></div></div>
+              <span class="small text-muted">{{ t.current_workload_hours }}/{{ t.max_daily_hours }}h</span>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-center py-3 text-muted">No technicians found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

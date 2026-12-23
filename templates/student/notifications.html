@@ -1,0 +1,39 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}Notifications - CampusCare{% endblock %}
+{% block breadcrumb %}Student Portal{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+{% block notifications_url %}{{ url_for('student.notifications') }}{% endblock %}
+{% block sidebar_nav %}
+  <a class="sidebar-link" href="{{ url_for('student.dashboard') }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+  <a class="sidebar-link" href="{{ url_for('student.complaints') }}"><i class="bi bi-clipboard-check"></i><span>My Complaints</span></a>
+  <a class="sidebar-link" href="{{ url_for('student.new_complaint') }}"><i class="bi bi-plus-circle"></i><span>New Complaint</span></a>
+  <a class="sidebar-link active" href="{{ url_for('student.notifications') }}"><i class="bi bi-bell"></i><span>Notifications</span></a>
+{% endblock %}
+{% block topbar_actions %}
+<form method="POST" action="{{ url_for('student.read_all_notifications') }}">
+  <button class="btn btn-light border btn-sm" type="submit">Mark all as read</button>
+</form>
+{% endblock %}
+{% block content %}
+<div class="panel-card">
+  <div class="panel-header">
+    <div><h2 class="panel-title">All notifications</h2><p class="panel-subtitle">Updates about your complaints</p></div>
+  </div>
+  <div class="notif-list notif-list-full">
+    {% for n in notifications %}
+    <div class="notif-item {% if not n.is_read %}notif-unread{% endif %}">
+      <div class="notif-icon"><i class="bi bi-bell{% if not n.is_read %}-fill{% endif %}"></i></div>
+      <div class="flex-grow-1">
+        <div class="notif-text">{{ n.message }}</div>
+        <div class="notif-time">{{ n.created_at.strftime('%b %d, %Y %H:%M') }}</div>
+      </div>
+      {% if n.complaint_id %}
+      <a href="{{ url_for('student.complaint_detail', complaint_id=n.complaint_id) }}" class="btn btn-sm btn-light border">View</a>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="bi bi-bell-slash"></i><p>No notifications yet.</p></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

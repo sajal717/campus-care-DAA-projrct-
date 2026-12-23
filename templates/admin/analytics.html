@@ -1,0 +1,82 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}Analytics - CampusCare{% endblock %}
+{% block breadcrumb %}Admin Portal{% endblock %}
+{% block page_title %}Analytics{% endblock %}
+{% block notifications_url %}{{ url_for('admin.notifications') }}{% endblock %}
+{% block sidebar_nav %}
+  <a class="sidebar-link " href="{ url_for('admin.dashboard') }"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+  <a class="sidebar-link " href="{ url_for('admin.complaints') }"><i class="bi bi-clipboard-check"></i><span>Complaints</span></a>
+  <a class="sidebar-link " href="{ url_for('admin.technicians') }"><i class="bi bi-person-gear"></i><span>Technicians</span></a>
+  <a class="sidebar-link " href="{ url_for('admin.departments') }"><i class="bi bi-building"></i><span>Departments</span></a>
+  <a class="sidebar-link " href="{ url_for('admin.locations') }"><i class="bi bi-geo-alt"></i><span>Locations</span></a>
+  <a class="sidebar-link active" href="{ url_for('admin.analytics') }"><i class="bi bi-bar-chart"></i><span>Analytics</span></a>
+  <a class="sidebar-link " href="{ url_for('algo.lab') }"><i class="bi bi-cpu"></i><span>Algorithm Lab</span></a>
+  <a class="sidebar-link " href="{ url_for('admin.notifications') }"><i class="bi bi-bell"></i><span>Notifications</span></a>
+{% endblock %}
+{% block content %}
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon bg-soft-blue"><i class="bi bi-clock-history"></i></div><div><div class="stat-label">Avg. resolution time</div><div class="stat-value" style="font-size:1.6rem;">{{ avg_resolution if avg_resolution is not none else 'N/A' }}{% if avg_resolution is not none %}<span class="fs-6 text-muted fw-normal"> hrs</span>{% endif %}</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon bg-soft-green"><i class="bi bi-star"></i></div><div><div class="stat-label">Average rating</div><div class="stat-value" style="font-size:1.6rem;">{{ avg_rating if avg_rating is not none else 'N/A' }}{% if avg_rating is not none %}<span class="fs-6 text-muted fw-normal"> / 5</span>{% endif %}</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon bg-soft-purple"><i class="bi bi-chat-square-text"></i></div><div><div class="stat-label">Feedback received</div><div class="stat-value">{{ feedback_count }}</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon bg-soft-amber"><i class="bi bi-layers"></i></div><div><div class="stat-label">Categories tracked</div><div class="stat-value">{{ by_category|length }}</div></div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="panel-card h-100">
+      <div class="panel-header"><div><h2 class="panel-title">Complaints by status</h2></div></div>
+      <div class="panel-body">
+        {% set total = by_status|sum(attribute=1) %}
+        {% for s, count in by_status %}
+        <div class="mb-3">
+          <div class="d-flex justify-content-between small mb-1"><span>{{ s }}</span><span class="text-muted">{{ count }}</span></div>
+          <div class="progress" style="height:8px;"><div class="progress-bar progress-brand" style="width: {{ (count/total*100) if total else 0 }}%"></div></div>
+        </div>
+        {% else %}<p class="text-muted mb-0">No data.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel-card h-100">
+      <div class="panel-header"><div><h2 class="panel-title">Complaints by category</h2></div></div>
+      <div class="panel-body">
+        {% set totalc = by_category|sum(attribute=1) %}
+        {% for cat, count in by_category %}
+        <div class="mb-3">
+          <div class="d-flex justify-content-between small mb-1"><span>{{ cat }}</span><span class="text-muted">{{ count }}</span></div>
+          <div class="progress" style="height:8px;"><div class="progress-bar" style="background:#6C63FF; width: {{ (count/totalc*100) if totalc else 0 }}%"></div></div>
+        </div>
+        {% else %}<p class="text-muted mb-0">No data.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel-card h-100">
+      <div class="panel-header"><div><h2 class="panel-title">By priority</h2></div></div>
+      <div class="panel-body">
+        {% set totalp = by_priority|sum(attribute=1) %}
+        {% for p, count in by_priority %}
+        <div class="mb-3">
+          <div class="d-flex justify-content-between small mb-1"><span>{{ p }}</span><span class="text-muted">{{ count }}</span></div>
+          <div class="progress" style="height:8px;"><div class="progress-bar bg-warning" style="width: {{ (count/totalp*100) if totalp else 0 }}%"></div></div>
+        </div>
+        {% else %}<p class="text-muted mb-0">No data.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel-card h-100">
+      <div class="panel-header"><div><h2 class="panel-title">By department</h2></div></div>
+      <div class="panel-body">
+        {% set totald = by_dept|sum(attribute=1) %}
+        {% for name, count in by_dept %}
+        <div class="mb-3">
+          <div class="d-flex justify-content-between small mb-1"><span>{{ name }}</span><span class="text-muted">{{ count }}</span></div>
+          <div class="progress" style="height:8px;"><div class="progress-bar bg-info" style="width: {{ (count/totald*100) if totald else 0 }}%"></div></div>
+        </div>
+        {% else %}<p class="text-muted mb-0">No data.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

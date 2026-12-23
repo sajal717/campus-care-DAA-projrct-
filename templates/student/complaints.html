@@ -1,0 +1,75 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}My Complaints - CampusCare{% endblock %}
+{% block breadcrumb %}Student Portal{% endblock %}
+{% block page_title %}My Complaints{% endblock %}
+{% block notifications_url %}{{ url_for('student.notifications') }}{% endblock %}
+{% block sidebar_nav %}
+  <a class="sidebar-link" href="{{ url_for('student.dashboard') }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+  <a class="sidebar-link active" href="{{ url_for('student.complaints') }}"><i class="bi bi-clipboard-check"></i><span>My Complaints</span></a>
+  <a class="sidebar-link" href="{{ url_for('student.new_complaint') }}"><i class="bi bi-plus-circle"></i><span>New Complaint</span></a>
+  <a class="sidebar-link" href="{{ url_for('student.notifications') }}"><i class="bi bi-bell"></i><span>Notifications</span></a>
+{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('student.new_complaint') }}" class="btn btn-brand btn-sm"><i class="bi bi-plus-lg me-1"></i>New Complaint</a>
+{% endblock %}
+{% block content %}
+<div class="panel-card">
+  <div class="panel-header">
+    <div>
+      <h2 class="panel-title">All complaints</h2>
+      <p class="panel-subtitle">Track and manage your submitted issues</p>
+    </div>
+  </div>
+  <div class="filter-bar">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small">Search</label>
+        <input type="text" name="q" class="form-control" placeholder="Search by ID or title" value="{{ q }}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small">Status</label>
+        <select name="status" class="form-select">
+          <option value="">All statuses</option>
+          {% for s in ['Submitted','Under Review','Approved','Assigned','Accepted','In Progress','Resolved','Reopened','Rejected'] %}
+          <option value="{{ s }}" {% if status==s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small">Category</label>
+        <input type="text" name="category" class="form-control" placeholder="e.g. Computer" value="{{ category }}">
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button class="btn btn-brand w-100" type="submit">Filter</button>
+        <a class="btn btn-light border" href="{{ url_for('student.complaints') }}">Reset</a>
+      </div>
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr><th>Complaint ID</th><th>Title</th><th>Category</th><th>Priority</th><th>Status</th><th>Submitted</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for c in complaints %}
+        <tr>
+          <td class="fw-semibold">{{ c.complaint_code }}</td>
+          <td>{{ c.title }}</td>
+          <td>{{ c.category }}</td>
+          <td><span class="priority-pill priority-{{ c.priority|lower }}">{{ c.priority }}</span></td>
+          <td><span class="status-pill status-{{ c.status|lower|replace(' ', '-') }}">{{ c.status }}</span></td>
+          <td class="text-muted">{{ c.created_at.strftime('%b %d, %Y') }}</td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-brand" href="{{ url_for('student.complaint_detail', complaint_id=c.id) }}">View</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty-state">
+          <i class="bi bi-inbox"></i>
+          <p>No complaints found.</p>
+          <a href="{{ url_for('student.new_complaint') }}" class="btn btn-brand btn-sm">Submit a complaint</a>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

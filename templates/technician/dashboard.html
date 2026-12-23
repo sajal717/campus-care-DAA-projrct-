@@ -1,0 +1,48 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}Technician Dashboard - CampusCare{% endblock %}
+{% block breadcrumb %}Technician Portal{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block notifications_url %}{{ url_for('technician.notifications') }}{% endblock %}
+{% block sidebar_nav %}
+  <a class="sidebar-link active" href="{ url_for('technician.dashboard') }"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+  <a class="sidebar-link " href="{ url_for('technician.jobs') }"><i class="bi bi-wrench-adjustable"></i><span>My Jobs</span></a>
+  <a class="sidebar-link " href="{ url_for('technician.schedule') }"><i class="bi bi-calendar-check"></i><span>Schedule</span></a>
+  <a class="sidebar-link " href="{ url_for('algo.lab') }"><i class="bi bi-cpu"></i><span>Algorithm Lab</span></a>
+  <a class="sidebar-link " href="{ url_for('technician.notifications') }"><i class="bi bi-bell"></i><span>Notifications</span></a>
+{% endblock %}
+{% block content %}
+{% if not tech %}
+<div class="alert alert-warning">Technician profile not found. Contact admin.</div>
+{% else %}
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon bg-soft-blue"><i class="bi bi-briefcase"></i></div><div><div class="stat-label">Total jobs</div><div class="stat-value">{{ stats.total }}</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon bg-soft-amber"><i class="bi bi-lightning"></i></div><div><div class="stat-label">Active jobs</div><div class="stat-value">{{ stats.active }}</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon bg-soft-green"><i class="bi bi-check2-circle"></i></div><div><div class="stat-label">Completed</div><div class="stat-value">{{ stats.completed }}</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon bg-soft-purple"><i class="bi bi-clock"></i></div><div><div class="stat-label">Workload</div><div class="stat-value" style="font-size:1.6rem;">{{ tech.current_workload_hours }}/{{ tech.max_daily_hours }}h</div></div></div></div>
+</div>
+
+<div class="panel-card">
+  <div class="panel-header"><div><h2 class="panel-title">Recent assignments</h2><p class="panel-subtitle">Jobs assigned to you</p></div><a href="{{ url_for('technician.jobs') }}" class="btn btn-sm btn-outline-brand">View all</a></div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Complaint ID</th><th>Title</th><th>Category</th><th>Priority</th><th>Status</th><th>Assigned</th><th></th></tr></thead>
+      <tbody>
+        {% for a in assignments %}
+        <tr>
+          <td class="fw-semibold">{{ a.complaint.complaint_code }}</td>
+          <td>{{ a.complaint.title }}</td>
+          <td class="text-muted">{{ a.complaint.category }}</td>
+          <td><span class="priority-pill priority-{{ a.complaint.priority|lower }}">{{ a.complaint.priority }}</span></td>
+          <td><span class="status-pill status-{{ a.status|lower|replace(' ', '-') }}">{{ a.status }}</span></td>
+          <td class="text-muted">{{ a.assigned_at.strftime('%b %d, %Y') }}</td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-brand" href="{{ url_for('technician.job_detail', assignment_id=a.id) }}">Open</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty-state"><i class="bi bi-inbox"></i><p>No assignments yet.</p></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

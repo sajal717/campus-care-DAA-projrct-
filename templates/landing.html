@@ -1,0 +1,236 @@
+﻿{% extends "base.html" %}
+{% block title %}CampusCare – Smart Campus Complaint Management{% endblock %}
+{% block body_class %}landing-page{% endblock %}
+{% block body %}
+<nav class="navbar navbar-expand-lg navbar-light landing-nav fixed-top">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('main.index') }}">
+      <span class="brand-icon"><i class="bi bi-shield-check"></i></span>
+      <span class="brand-text">Campus<span class="brand-accent">Care</span></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#landingNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="landingNav">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+        <li class="nav-item"><a class="nav-link" href="#how-it-works">How it works</a></li>
+        <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+        <li class="nav-item ms-lg-2"><a class="btn btn-outline-brand" href="{{ url_for('auth.login') }}">Sign In</a></li>
+        <li class="nav-item ms-lg-2"><a class="btn btn-brand" href="{{ url_for('auth.register') }}">Create Account</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<section class="hero-section">
+  <div class="hero-glow hero-glow-1"></div>
+  <div class="hero-glow hero-glow-2"></div>
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="hero-badge"><i class="bi bi-stars me-2"></i>Smart campus service management</div>
+        <h1 class="hero-title">Campus Maintenance, <span class="text-gradient">Made Simple.</span></h1>
+        <p class="hero-subtitle">CampusCare helps your university report, track, and resolve facility issues faster — from classrooms to labs, all in one place.</p>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          <a href="{{ url_for('auth.register') }}" class="btn btn-brand btn-lg">Get Started <i class="bi bi-arrow-right ms-2"></i></a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline-brand btn-lg">Sign In</a>
+        </div>
+        <div class="hero-trust mt-4">
+          <div class="trust-avatars">
+            <span class="avatar">A</span><span class="avatar">S</span><span class="avatar">M</span>
+          </div>
+          <span>Trusted by campus teams to keep facilities running smoothly.</span>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="hero-visual">
+          <div class="visual-card main-visual">
+            <div class="visual-top">
+              <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+              <span class="visual-title">Live campus overview</span>
+            </div>
+            <div class="visual-body">
+              <div class="mock-stat-row">
+                <div class="mock-stat">
+                  <div class="mock-stat-icon blue"><i class="bi bi-clipboard-check"></i></div>
+                  <div><div class="mock-stat-num">128</div><div class="mock-stat-label">Total requests</div></div>
+                </div>
+                <div class="mock-stat">
+                  <div class="mock-stat-icon green"><i class="bi bi-check-circle"></i></div>
+                  <div><div class="mock-stat-num">94%</div><div class="mock-stat-label">Resolved</div></div>
+                </div>
+              </div>
+              <div class="mock-list">
+                <div class="mock-list-item">
+                  <div class="mock-list-icon"><i class="bi bi-pc-display"></i></div>
+                  <div class="mock-list-text">
+                    <div class="mock-list-title">Lab computer not booting</div>
+                    <div class="mock-list-sub">CS Building · Lab 101</div>
+                  </div>
+                  <span class="status-pill status-progress">In Progress</span>
+                </div>
+                <div class="mock-list-item">
+                  <div class="mock-list-icon"><i class="bi bi-projector"></i></div>
+                  <div class="mock-list-text">
+                    <div class="mock-list-title">Projector maintenance</div>
+                    <div class="mock-list-sub">Main Block · Room 201</div>
+                  </div>
+                  <span class="status-pill status-assigned">Assigned</span>
+                </div>
+                <div class="mock-list-item">
+                  <div class="mock-list-icon"><i class="bi bi-wifi"></i></div>
+                  <div class="mock-list-text">
+                    <div class="mock-list-title">Network connectivity issue</div>
+                    <div class="mock-list-sub">Library · IT Room</div>
+                  </div>
+                  <span class="status-pill status-resolved">Resolved</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="floating-card floating-card-1">
+            <i class="bi bi-bell-fill text-warning"></i>
+            <div><div class="fc-title">Status updated</div><div class="fc-sub">Your issue was resolved</div></div>
+          </div>
+          <div class="floating-card floating-card-2">
+            <div class="fc-check"><i class="bi bi-check-lg"></i></div>
+            <div><div class="fc-title">Fast response</div><div class="fc-sub">Technician on the way</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft" id="how-it-works">
+  <div class="container">
+    <div class="section-header text-center">
+      <span class="section-tag">How it works</span>
+      <h2 class="section-title">Get issues resolved in three simple steps</h2>
+      <p class="section-subtitle">A clear, transparent process from report to resolution.</p>
+    </div>
+    <div class="row g-4 mt-2">
+      <div class="col-md-4">
+        <div class="step-card">
+          <div class="step-number">01</div>
+          <div class="step-icon"><i class="bi bi-pencil-square"></i></div>
+          <h3>Submit a Complaint</h3>
+          <p>Report an issue in seconds with details, location, and an optional photo from any device.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="step-card">
+          <div class="step-number">02</div>
+          <div class="step-icon"><i class="bi bi-people"></i></div>
+          <h3>Technical Team Handles It</h3>
+          <p>The right technician is assigned quickly so your request moves forward without delays.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="step-card">
+          <div class="step-number">03</div>
+          <div class="step-icon"><i class="bi bi-patch-check"></i></div>
+          <h3>Get Your Issue Resolved</h3>
+          <p>Track progress in real time and receive updates until everything is working again.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5">
+        <span class="section-tag">Why CampusCare</span>
+        <h2 class="section-title">Built for a smoother campus experience</h2>
+        <p class="section-subtitle">Everything your campus needs to manage maintenance requests with clarity, speed, and accountability.</p>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-brand mt-3">Create your account</a>
+      </div>
+      <div class="col-lg-7">
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="feature-card">
+              <div class="feature-icon"><i class="bi bi-lightning-charge"></i></div>
+              <h4>Fast reporting</h4>
+              <p>Submit and route issues in moments with a simple, guided form.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="feature-card">
+              <div class="feature-icon"><i class="bi bi-eye"></i></div>
+              <h4>Real-time tracking</h4>
+              <p>Know exactly where your request stands from submission to resolution.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="feature-card">
+              <div class="feature-icon"><i class="bi bi-shield-lock"></i></div>
+              <h4>Secure access</h4>
+              <p>Role-based portals for students, administrators, and technicians.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="feature-card">
+              <div class="feature-icon"><i class="bi bi-graph-up-arrow"></i></div>
+              <h4>Clear insights</h4>
+              <p>Understand campus maintenance trends with organized records.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-card">
+      <div>
+        <h2>Ready to simplify campus maintenance?</h2>
+        <p>Bring every request, update, and resolution into one professional platform.</p>
+      </div>
+      <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg cta-btn">Get Started <i class="bi bi-arrow-right ms-2"></i></a>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="brand-icon"><i class="bi bi-shield-check"></i></span>
+          <span class="brand-text text-white">Campus<span class="brand-accent">Care</span></span>
+        </div>
+        <p class="footer-muted">A smarter way to manage campus maintenance and keep your university running smoothly.</p>
+      </div>
+      <div class="col-6 col-lg-2 offset-lg-2">
+        <h6 class="footer-heading">Product</h6>
+        <ul class="footer-links">
+          <li><a href="#how-it-works">How it works</a></li>
+          <li><a href="#features">Features</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6 class="footer-heading">Account</h6>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('auth.login') }}">Sign in</a></li>
+          <li><a href="{{ url_for('auth.register') }}">Create account</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-2">
+        <h6 class="footer-heading">Contact</h6>
+        <ul class="footer-links">
+          <li><span class="footer-muted">support@campuscare.edu</span></li>
+          <li><span class="footer-muted">University Help Desk</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 CampusCare. All rights reserved.</span>
+      <span>Built for better campus experiences.</span>
+    </div>
+  </div>
+</footer>
+{% endblock %}

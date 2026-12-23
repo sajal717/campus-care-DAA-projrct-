@@ -1,0 +1,82 @@
+﻿{% extends "base.html" %}
+{% block title %}Create Account - CampusCare{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block body %}
+<div class="auth-wrapper">
+  <div class="auth-side">
+    <a class="navbar-brand d-flex align-items-center gap-2 mb-5" href="{{ url_for('main.index') }}">
+      <span class="brand-icon"><i class="bi bi-shield-check"></i></span>
+      <span class="brand-text text-white">Campus<span class="brand-accent">Care</span></span>
+    </a>
+    <div class="auth-side-content">
+      <h2>Join CampusCare.</h2>
+      <p>Create your account to report campus issues and track their resolution in one convenient place.</p>
+      <div class="auth-side-points">
+        <div class="asp"><i class="bi bi-check-circle-fill"></i><span>Submit complaints in minutes</span></div>
+        <div class="asp"><i class="bi bi-check-circle-fill"></i><span>Get notified at every step</span></div>
+        <div class="asp"><i class="bi bi-check-circle-fill"></i><span>Simple, transparent tracking</span></div>
+      </div>
+    </div>
+    <div class="auth-side-footer">&copy; 2026 CampusCare</div>
+  </div>
+  <div class="auth-main">
+    <div class="auth-form-wrap">
+      <div class="auth-mobile-brand">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('main.index') }}">
+          <span class="brand-icon"><i class="bi bi-shield-check"></i></span>
+          <span class="brand-text">Campus<span class="brand-accent">Care</span></span>
+        </a>
+      </div>
+      <h1 class="auth-title">Create your account</h1>
+      <p class="auth-subtitle">Get started with CampusCare in just a moment.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" class="mt-4">
+        <div class="mb-3">
+          <label class="form-label">Full name</label>
+          <input type="text" name="name" class="form-control" placeholder="Your full name" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Email address</label>
+          <input type="email" name="email" class="form-control" placeholder="you@university.edu" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Department</label>
+          <select name="department_id" class="form-select" required>
+            <option value="">Select your department</option>
+            {% for d in departments %}
+              <option value="{{ d.id }}">{{ d.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Phone (optional)</label>
+          <input type="text" name="phone" class="form-control" placeholder="03xx-xxxxxxx">
+        </div>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" name="password" class="form-control" placeholder="Min. 6 characters" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Confirm password</label>
+            <input type="password" name="confirm_password" class="form-control" placeholder="Re-enter password" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-brand btn-lg w-100 mt-2">Create Account</button>
+      </form>
+      <p class="auth-alt">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

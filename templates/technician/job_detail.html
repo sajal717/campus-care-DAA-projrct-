@@ -1,0 +1,113 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}Job {{ complaint.complaint_code }} - CampusCare{% endblock %}
+{% block breadcrumb %}Technician Portal / My Jobs{% endblock %}
+{% block page_title %}Job Details{% endblock %}
+{% block notifications_url %}{{ url_for('technician.notifications') }}{% endblock %}
+{% block sidebar_nav %}
+  <a class="sidebar-link " href="{ url_for('technician.dashboard') }"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+  <a class="sidebar-link active" href="{ url_for('technician.jobs') }"><i class="bi bi-wrench-adjustable"></i><span>My Jobs</span></a>
+  <a class="sidebar-link " href="{ url_for('technician.schedule') }"><i class="bi bi-calendar-check"></i><span>Schedule</span></a>
+  <a class="sidebar-link " href="{ url_for('algo.lab') }"><i class="bi bi-cpu"></i><span>Algorithm Lab</span></a>
+  <a class="sidebar-link " href="{ url_for('technician.notifications') }"><i class="bi bi-bell"></i><span>Notifications</span></a>
+{% endblock %}
+{% block topbar_actions %}<a href="{{ url_for('technician.jobs') }}" class="btn btn-light border btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="panel-card mb-4">
+      <div class="panel-header">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+            <span class="text-muted fw-semibold">{{ complaint.complaint_code }}</span>
+            <span class="status-pill status-{{ assignment.status|lower|replace(' ', '-') }}">{{ assignment.status }}</span>
+            <span class="priority-pill priority-{{ complaint.priority|lower }}">{{ complaint.priority }} priority</span>
+          </div>
+          <h2 class="panel-title">{{ complaint.title }}</h2>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="detail-grid">
+          <div class="detail-item"><span class="detail-label">Category</span><span class="detail-value">{{ complaint.category }}</span></div>
+          <div class="detail-item"><span class="detail-label">Location</span><span class="detail-value">{{ complaint.location.building }} - {{ complaint.location.room }}</span></div>
+          <div class="detail-item"><span class="detail-label">Reported by</span><span class="detail-value">{{ complaint.user.name }}</span></div>
+          <div class="detail-item"><span class="detail-label">Department</span><span class="detail-value">{{ complaint.department.name }}</span></div>
+          <div class="detail-item"><span class="detail-label">Severity</span><span class="detail-value">{{ complaint.severity }}</span></div>
+          <div class="detail-item"><span class="detail-label">Impact</span><span class="detail-value">{{ complaint.impact }}</span></div>
+        </div>
+        <hr class="soft-hr">
+        <h6 class="mb-2">Description</h6>
+        <p class="text-muted" style="white-space: pre-wrap;">{{ complaint.description }}</p>
+        {% if complaint.image_path %}
+        <h6 class="mb-2">Attached image</h6>
+        <img src="{{ url_for('static', filename=complaint.image_path) }}" alt="Complaint image" class="img-fluid rounded border" style="max-height: 320px;">
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="panel-card mb-4">
+      <div class="panel-header"><div><h2 class="panel-title">Update job</h2><p class="panel-subtitle">Manage progress and resolution</p></div></div>
+      <div class="panel-body">
+        <form method="POST" action="{{ url_for('technician.update_job', assignment_id=assignment.id) }}">
+          <div class="mb-3">
+            <label class="form-label">Repair note (optional)</label>
+            <textarea name="note" class="form-control" rows="3" placeholder="Add progress note, diagnosis, or resolution details..."></textarea>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            {% if assignment.status == 'Assigned' %}
+              <button name="action" value="accept" class="btn btn-success">Accept Job</button>
+              <button name="action" value="reject" class="btn btn-outline-danger">Reject Job</button>
+            {% elif assignment.status == 'Accepted' %}
+              <button name="action" value="start" class="btn btn-brand">Start Work</button>
+              <button name="action" value="reject" class="btn btn-outline-danger">Reject Job</button>
+            {% elif assignment.status == 'In Progress' %}
+              <button name="action" value="note" class="btn btn-outline-brand">Add Note</button>
+              <button name="action" value="resolve" class="btn btn-success">Mark Resolved</button>
+            {% elif assignment.status == 'Resolved' %}
+              <div class="text-success fw-semibold"><i class="bi bi-check-circle me-1"></i>This job is resolved.</div>
+            {% elif assignment.status == 'Rejected' %}
+              <div class="text-muted">This assignment was rejected.</div>
+            {% endif %}
+          </div>
+        </form>
+        {% if assignment.notes %}
+        <hr class="soft-hr">
+        <h6 class="mb-2">Work notes</h6>
+        <pre class="note-block">{{ assignment.notes }}</pre>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="panel-card mb-4">
+      <div class="panel-header"><div><h2 class="panel-title">Recommended route</h2><p class="panel-subtitle">Shortest path to complaint location</p></div></div>
+      <div class="panel-body">
+        <div class="detail-item mb-2"><span class="detail-label">From</span><span class="detail-value">{{ start_label }}</span></div>
+        <div class="detail-item mb-2"><span class="detail-label">To</span><span class="detail-value">{{ target_label }}</span></div>
+        <div class="detail-item mb-3"><span class="detail-label">Distance</span><span class="detail-value">{{ distance }}</span></div>
+        <div class="detail-label mb-2">Path</div>
+        {% if path %}
+          <div class="route-path">
+            {% for p in path %}
+              <div class="route-step"><span class="route-dot"></span><span>{{ p }}</span></div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted mb-0">No route available.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-header"><div><h2 class="panel-title">Assignment info</h2></div></div>
+      <div class="panel-body">
+        <div class="detail-item mb-2"><span class="detail-label">Assigned</span><span class="detail-value">{{ assignment.assigned_at.strftime('%b %d, %Y %H:%M') }}</span></div>
+        <div class="detail-item mb-2"><span class="detail-label">Estimated hours</span><span class="detail-value">{{ assignment.estimated_hours }}h</span></div>
+        {% if assignment.accepted_at %}<div class="detail-item mb-2"><span class="detail-label">Accepted</span><span class="detail-value">{{ assignment.accepted_at.strftime('%b %d, %Y %H:%M') }}</span></div>{% endif %}
+        {% if assignment.started_at %}<div class="detail-item mb-2"><span class="detail-label">Started</span><span class="detail-value">{{ assignment.started_at.strftime('%b %d, %Y %H:%M') }}</span></div>{% endif %}
+        {% if assignment.resolved_at %}<div class="detail-item mb-2"><span class="detail-label">Resolved</span><span class="detail-value">{{ assignment.resolved_at.strftime('%b %d, %Y %H:%M') }}</span></div>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

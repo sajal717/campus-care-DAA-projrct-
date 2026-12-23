@@ -1,0 +1,52 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}My Jobs - CampusCare{% endblock %}
+{% block breadcrumb %}Technician Portal{% endblock %}
+{% block page_title %}My Jobs{% endblock %}
+{% block notifications_url %}{{ url_for('technician.notifications') }}{% endblock %}
+{% block sidebar_nav %}
+  <a class="sidebar-link " href="{ url_for('technician.dashboard') }"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+  <a class="sidebar-link active" href="{ url_for('technician.jobs') }"><i class="bi bi-wrench-adjustable"></i><span>My Jobs</span></a>
+  <a class="sidebar-link " href="{ url_for('technician.schedule') }"><i class="bi bi-calendar-check"></i><span>Schedule</span></a>
+  <a class="sidebar-link " href="{ url_for('algo.lab') }"><i class="bi bi-cpu"></i><span>Algorithm Lab</span></a>
+  <a class="sidebar-link " href="{ url_for('technician.notifications') }"><i class="bi bi-bell"></i><span>Notifications</span></a>
+{% endblock %}
+{% block content %}
+<div class="panel-card">
+  <div class="panel-header"><div><h2 class="panel-title">Assigned jobs</h2><p class="panel-subtitle">Manage and update your repair tasks</p></div></div>
+  <div class="filter-bar">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small">Status</label>
+        <select name="status" class="form-select">
+          <option value="">All statuses</option>
+          {% for s in ['Assigned','Accepted','In Progress','Resolved','Rejected'] %}
+          <option value="{{ s }}" {% if status==s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2"><button class="btn btn-brand w-100" type="submit">Filter</button></div>
+      <div class="col-md-2"><a class="btn btn-light border w-100" href="{{ url_for('technician.jobs') }}">Reset</a></div>
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Complaint ID</th><th>Title</th><th>Location</th><th>Priority</th><th>Status</th><th>Assigned</th><th></th></tr></thead>
+      <tbody>
+        {% for a in assignments %}
+        <tr>
+          <td class="fw-semibold">{{ a.complaint.complaint_code }}</td>
+          <td>{{ a.complaint.title }}</td>
+          <td class="text-muted">{{ a.complaint.location.building }} - {{ a.complaint.location.room }}</td>
+          <td><span class="priority-pill priority-{{ a.complaint.priority|lower }}">{{ a.complaint.priority }}</span></td>
+          <td><span class="status-pill status-{{ a.status|lower|replace(' ', '-') }}">{{ a.status }}</span></td>
+          <td class="text-muted">{{ a.assigned_at.strftime('%b %d, %Y') }}</td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-brand" href="{{ url_for('technician.job_detail', assignment_id=a.id) }}">Open</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty-state"><i class="bi bi-inbox"></i><p>No jobs found.</p></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

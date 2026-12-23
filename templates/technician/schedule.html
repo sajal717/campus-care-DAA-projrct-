@@ -1,0 +1,91 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}Schedule - CampusCare{% endblock %}
+{% block breadcrumb %}Technician Portal{% endblock %}
+{% block page_title %}Repair Schedule{% endblock %}
+{% block notifications_url %}{{ url_for('technician.notifications') }}{% endblock %}
+{% block sidebar_nav %}
+  <a class="sidebar-link " href="{ url_for('technician.dashboard') }"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+  <a class="sidebar-link " href="{ url_for('technician.jobs') }"><i class="bi bi-wrench-adjustable"></i><span>My Jobs</span></a>
+  <a class="sidebar-link active" href="{ url_for('technician.schedule') }"><i class="bi bi-calendar-check"></i><span>Schedule</span></a>
+  <a class="sidebar-link " href="{ url_for('algo.lab') }"><i class="bi bi-cpu"></i><span>Algorithm Lab</span></a>
+  <a class="sidebar-link " href="{ url_for('technician.notifications') }"><i class="bi bi-bell"></i><span>Notifications</span></a>
+{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="panel-card">
+      <div class="panel-header"><div><h2 class="panel-title">Schedule a job</h2><p class="panel-subtitle">Plan your repair time (conflicts are prevented)</p></div></div>
+      <div class="panel-body">
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label">Job</label>
+            <select name="complaint_id" class="form-select" required>
+              <option value="">Select assigned job</option>
+              {% for a in assignments %}
+              <option value="{{ a.complaint_id }}">{{ a.complaint.complaint_code }} - {{ a.complaint.title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3"><label class="form-label">Start time</label><input type="datetime-local" name="start_time" class="form-control" required></div>
+          <div class="mb-3"><label class="form-label">End time</label><input type="datetime-local" name="end_time" class="form-control" required></div>
+          <button class="btn btn-brand w-100" type="submit">Add to Schedule</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel-card mt-4">
+      <div class="panel-header"><div><h2 class="panel-title">Selection summary</h2><p class="panel-subtitle">Non-overlapping jobs (greedy selection)</p></div></div>
+      <div class="panel-body">
+        <div class="d-flex gap-3 mb-3">
+          <div class="mini-kpi"><div class="mini-kpi-num text-success">{{ selection.selected_count }}</div><div class="mini-kpi-label">Selected</div></div>
+          <div class="mini-kpi"><div class="mini-kpi-num text-danger">{{ selection.rejected_count }}</div><div class="mini-kpi-label">Conflicts</div></div>
+          <div class="mini-kpi"><div class="mini-kpi-num">{{ selection.total }}</div><div class="mini-kpi-label">Total</div></div>
+        </div>
+        {% if selection.selected %}
+        <div class="small fw-semibold mb-1">Selected (max non-overlapping)</div>
+        <ul class="list-unstyled small mb-3">
+          {% for j in selection.selected %}<li class="mb-1"><i class="bi bi-check-circle text-success me-1"></i>{{ j.complaint_code }} - {{ j.title }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% if selection.rejected %}
+        <div class="small fw-semibold mb-1">Conflicting</div>
+        <ul class="list-unstyled small mb-0">
+          {% for j in selection.rejected %}<li class="mb-1"><i class="bi bi-x-circle text-danger me-1"></i>{{ j.complaint_code }} - {{ j.title }} <span class="text-muted">({{ j.reason }})</span></li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% if not selection.selected and not selection.rejected %}
+        <p class="text-muted mb-0 small">No scheduled jobs yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="panel-card">
+      <div class="panel-header"><div><h2 class="panel-title">My schedule</h2><p class="panel-subtitle">All planned repair slots</p></div></div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Complaint</th><th>Title</th><th>Start</th><th>End</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for s in slots %}
+            <tr>
+              <td class="fw-semibold">{{ s.complaint.complaint_code }}</td>
+              <td>{{ s.complaint.title }}</td>
+              <td class="text-muted">{{ s.start_time.strftime('%b %d, %Y %H:%M') }}</td>
+              <td class="text-muted">{{ s.end_time.strftime('%b %d, %Y %H:%M') }}</td>
+              <td><span class="status-pill {% if s.status == 'Scheduled' %}status-assigned{% elif s.status == 'Completed' %}status-resolved{% else %}status-rejected{% endif %}">{{ s.status }}</span></td>
+              <td class="text-end">
+                {% if s.status == 'Scheduled' %}
+                <form method="POST" action="{{ url_for('technician.complete_slot', slot_id=s.id) }}"><button class="btn btn-sm btn-light border" type="submit">Mark done</button></form>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="empty-state"><i class="bi bi-calendar-x"></i><p>No scheduled slots yet.</p></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

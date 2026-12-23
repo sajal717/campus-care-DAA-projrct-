@@ -1,0 +1,150 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}Complaint {{ complaint.complaint_code }} - CampusCare{% endblock %}
+{% block breadcrumb %}Admin Portal / Complaints{% endblock %}
+{% block page_title %}Complaint Review{% endblock %}
+{% block notifications_url %}{{ url_for('admin.notifications') }}{% endblock %}
+{% block sidebar_nav %}
+  <a class="sidebar-link" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+  <a class="sidebar-link active" href="{{ url_for('admin.complaints') }}"><i class="bi bi-clipboard-check"></i><span>Complaints</span></a>
+  <a class="sidebar-link" href="{{ url_for('admin.technicians') }}"><i class="bi bi-person-gear"></i><span>Technicians</span></a>
+  <a class="sidebar-link" href="{{ url_for('admin.departments') }}"><i class="bi bi-building"></i><span>Departments</span></a>
+  <a class="sidebar-link" href="{{ url_for('admin.locations') }}"><i class="bi bi-geo-alt"></i><span>Locations</span></a>
+  <a class="sidebar-link" href="{{ url_for('admin.analytics') }}"><i class="bi bi-bar-chart"></i><span>Analytics</span></a>
+  <a class="sidebar-link" href="{{ url_for('algo.lab') }}"><i class="bi bi-cpu"></i><span>Algorithm Lab</span></a>
+  <a class="sidebar-link" href="{{ url_for('admin.notifications') }}"><i class="bi bi-bell"></i><span>Notifications</span></a>
+{% endblock %}
+{% block topbar_actions %}<a href="{{ url_for('admin.complaints') }}" class="btn btn-light border btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="panel-card mb-4">
+      <div class="panel-header">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+            <span class="text-muted fw-semibold">{{ complaint.complaint_code }}</span>
+            <span class="status-pill status-{{ complaint.status|lower|replace(' ', '-') }}">{{ complaint.status }}</span>
+            <span class="priority-pill priority-{{ complaint.priority|lower }}">{{ complaint.priority }} priority</span>
+          </div>
+          <h2 class="panel-title">{{ complaint.title }}</h2>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="detail-grid">
+          <div class="detail-item"><span class="detail-label">Submitted by</span><span class="detail-value">{{ complaint.user.name }}</span></div>
+          <div class="detail-item"><span class="detail-label">Category</span><span class="detail-value">{{ complaint.category }}</span></div>
+          <div class="detail-item"><span class="detail-label">Department</span><span class="detail-value">{{ complaint.department.name }}</span></div>
+          <div class="detail-item"><span class="detail-label">Location</span><span class="detail-value">{{ complaint.location.building }} - {{ complaint.location.room }}</span></div>
+          <div class="detail-item"><span class="detail-label">Severity</span><span class="detail-value">{{ complaint.severity }}</span></div>
+          <div class="detail-item"><span class="detail-label">Impact</span><span class="detail-value">{{ complaint.impact }}</span></div>
+        </div>
+        <hr class="soft-hr">
+        <h6 class="mb-2">Description</h6>
+        <p class="text-muted" style="white-space: pre-wrap;">{{ complaint.description }}</p>
+        {% if complaint.image_path %}
+        <h6 class="mb-2">Attached image</h6>
+        <img src="{{ url_for('static', filename=complaint.image_path) }}" alt="Complaint image" class="img-fluid rounded border" style="max-height: 320px;">
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="panel-card mb-4">
+      <div class="panel-header"><div><h2 class="panel-title">Review action</h2><p class="panel-subtitle">Approve, mark under review, or reject this complaint</p></div></div>
+      <div class="panel-body">
+        <form method="POST" action="{{ url_for('admin.review_complaint', complaint_id=complaint.id) }}">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-8">
+              <label class="form-label">Note / reason (optional for approval)</label>
+              <input type="text" name="reason" class="form-control" placeholder="Add a note or rejection reason">
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+              <button name="action" value="approve" class="btn btn-success flex-fill">Approve</button>
+              <button name="action" value="under_review" class="btn btn-outline-brand flex-fill">Under Review</button>
+              <button name="action" value="reject" class="btn btn-outline-danger flex-fill">Reject</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel-card mb-4">
+      <div class="panel-header"><div><h2 class="panel-title">Assign technician</h2><p class="panel-subtitle">Recommended technicians based on skills, distance, and workload</p></div></div>
+      <div class="panel-body p-0">
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead><tr><th>Technician</th><th>Skills</th><th>Match</th><th>Distance</th><th>Workload</th><th>Available</th><th>Score</th><th></th></tr></thead>
+            <tbody>
+              {% for r in recommendations %}
+              <tr class="{% if loop.index == 1 and r.is_available and r.skill_match != 'No direct match' %}table-success-subtle{% endif %}">
+                <td class="fw-semibold">{{ r.name }}{% if loop.index == 1 %} <span class="badge bg-primary-subtle text-primary ms-1">Recommended</span>{% endif %}</td>
+                <td class="text-muted small">{{ r.skills }}</td>
+                <td><span class="small {% if r.skill_match=='Match' %}text-success fw-semibold{% elif r.skill_match=='General' %}text-warning{% else %}text-muted{% endif %}">{{ r.skill_match }}</span></td>
+                <td>{{ r.distance }}</td>
+                <td>{{ r.workload_hours }}h</td>
+                <td>{% if r.is_available %}<span class="text-success small fw-semibold">Yes</span>{% else %}<span class="text-danger small">No</span>{% endif %}</td>
+                <td class="text-muted">{{ r.score }}</td>
+                <td class="text-end">
+                  <form method="POST" action="{{ url_for('admin.assign_complaint', complaint_id=complaint.id) }}" class="d-flex gap-1 justify-content-end">
+                    <input type="hidden" name="technician_id" value="{{ r.technician_id }}">
+                    <input type="number" name="estimated_hours" value="2" min="1" max="8" class="form-control form-control-sm" style="width:70px" title="Estimated hours">
+                    <button type="submit" class="btn btn-sm btn-brand" {% if not r.is_available %}disabled{% endif %}>Assign</button>
+                  </form>
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="8" class="text-center py-3 text-muted">No technicians available.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="panel-card mb-4">
+      <div class="panel-header"><div><h2 class="panel-title">Current assignment</h2></div></div>
+      <div class="panel-body">
+        {% if assignment %}
+          <div class="detail-item mb-2"><span class="detail-label">Technician</span><span class="detail-value">{{ assignment.technician.name }}</span></div>
+          <div class="detail-item mb-2"><span class="detail-label">Status</span><span class="detail-value">{{ assignment.status }}</span></div>
+          <div class="detail-item mb-2"><span class="detail-label">Estimated hours</span><span class="detail-value">{{ assignment.estimated_hours }}h</span></div>
+          <div class="detail-item mb-2"><span class="detail-label">Assigned</span><span class="detail-value">{{ assignment.assigned_at.strftime('%b %d, %Y %H:%M') }}</span></div>
+          {% if assignment.notes %}<hr class="soft-hr"><div class="detail-label mb-1">Technician notes</div><div class="small text-muted" style="white-space:pre-wrap;">{{ assignment.notes }}</div>{% endif %}
+        {% else %}
+          <p class="text-muted mb-0">No technician assigned yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if feedback %}
+    <div class="panel-card mb-4">
+      <div class="panel-header"><div><h2 class="panel-title">User feedback</h2></div></div>
+      <div class="panel-body">
+        <div class="rating-display mb-2">{% for i in range(1,6) %}<i class="bi bi-star{% if i <= feedback.rating %}-fill text-warning{% endif %}"></i>{% endfor %} <span class="ms-1 text-muted">{{ feedback.rating }}/5</span></div>
+        <p class="text-muted mb-0">{{ feedback.comment or 'No comment.' }}</p>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="panel-card">
+      <div class="panel-header"><div><h2 class="panel-title">History</h2></div></div>
+      <div class="panel-body">
+        <div class="timeline">
+          {% for h in history %}
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <div class="timeline-title">{{ h.status }}</div>
+              <div class="timeline-text">{{ h.note }}</div>
+              <div class="timeline-time">{{ h.created_at.strftime('%b %d, %Y %H:%M') }}{% if h.actor %} · {{ h.actor.name }}{% endif %}</div>
+            </div>
+          </div>
+          {% else %}
+          <p class="text-muted mb-0">No history.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+﻿{% extends "base.html" %}
+{% block body %}
+<div class="app-shell">
+  <aside class="app-sidebar" id="appSidebar">
+    <div class="sidebar-brand">
+      <a class="d-flex align-items-center gap-2 text-decoration-none" href="{{ url_for('main.index') }}">
+        <span class="brand-icon"><i class="bi bi-shield-check"></i></span>
+        <span class="brand-text text-white">Campus<span class="brand-accent">Care</span></span>
+      </a>
+    </div>
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">{{ current_user.name[:1].upper() }}</div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name">{{ current_user.name }}</div>
+        <div class="sidebar-user-role">{{ current_user.role|capitalize }}</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      {% block sidebar_nav %}{% endblock %}
+    </nav>
+    <div class="sidebar-footer">
+      <a href="{{ url_for('auth.logout') }}" class="sidebar-link sidebar-link-muted"><i class="bi bi-box-arrow-left"></i><span>Sign out</span></a>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app-main">
+    <header class="app-topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-icon mobile-menu-btn" id="sidebarToggle" type="button"><i class="bi bi-list"></i></button>
+        <div>
+          <div class="page-breadcrumb">{% block breadcrumb %}Dashboard{% endblock %}</div>
+          <h1 class="page-title mb-0">{% block page_title %}Dashboard{% endblock %}</h1>
+        </div>
+      </div>
+      <div class="topbar-right">
+        {% block topbar_actions %}{% endblock %}
+        <a class="topbar-icon-btn" href="{% block notifications_url %}#{% endblock %}" title="Notifications">
+          <i class="bi bi-bell"></i>
+          {% set unread_count = current_user.notifications|selectattr('is_read', 'equalto', false)|list|length %}
+          {% if unread_count > 0 %}<span class="notif-dot">{{ unread_count }}</span>{% endif %}
+        </a>
+        <div class="topbar-avatar">{{ current_user.name[:1].upper() }}</div>
+      </div>
+    </header>
+
+    <main class="app-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

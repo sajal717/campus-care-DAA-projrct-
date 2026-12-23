@@ -1,0 +1,139 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}Complaint {{ complaint.complaint_code }} - CampusCare{% endblock %}
+{% block breadcrumb %}Student Portal / My Complaints{% endblock %}
+{% block page_title %}Complaint Details{% endblock %}
+{% block notifications_url %}{{ url_for('student.notifications') }}{% endblock %}
+{% block sidebar_nav %}
+  <a class="sidebar-link" href="{{ url_for('student.dashboard') }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+  <a class="sidebar-link active" href="{{ url_for('student.complaints') }}"><i class="bi bi-clipboard-check"></i><span>My Complaints</span></a>
+  <a class="sidebar-link" href="{{ url_for('student.new_complaint') }}"><i class="bi bi-plus-circle"></i><span>New Complaint</span></a>
+  <a class="sidebar-link" href="{{ url_for('student.notifications') }}"><i class="bi bi-bell"></i><span>Notifications</span></a>
+{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('student.complaints') }}" class="btn btn-light border btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="panel-card mb-4">
+      <div class="panel-header">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="text-muted fw-semibold">{{ complaint.complaint_code }}</span>
+            <span class="status-pill status-{{ complaint.status|lower|replace(' ', '-') }}">{{ complaint.status }}</span>
+            <span class="priority-pill priority-{{ complaint.priority|lower }}">{{ complaint.priority }} priority</span>
+          </div>
+          <h2 class="panel-title">{{ complaint.title }}</h2>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="detail-grid">
+          <div class="detail-item"><span class="detail-label">Category</span><span class="detail-value">{{ complaint.category }}</span></div>
+          <div class="detail-item"><span class="detail-label">Department</span><span class="detail-value">{{ complaint.department.name }}</span></div>
+          <div class="detail-item"><span class="detail-label">Location</span><span class="detail-value">{{ complaint.location.building }} - {{ complaint.location.room }}</span></div>
+          <div class="detail-item"><span class="detail-label">Submitted</span><span class="detail-value">{{ complaint.created_at.strftime('%b %d, %Y %H:%M') }}</span></div>
+          <div class="detail-item"><span class="detail-label">Severity</span><span class="detail-value">{{ complaint.severity }}</span></div>
+          <div class="detail-item"><span class="detail-label">Impact</span><span class="detail-value">{{ complaint.impact }}</span></div>
+        </div>
+        <hr class="soft-hr">
+        <h6 class="mb-2">Description</h6>
+        <p class="text-muted mb-0" style="white-space: pre-wrap;">{{ complaint.description }}</p>
+        {% if complaint.image_path %}
+        <hr class="soft-hr">
+        <h6 class="mb-2">Attached image</h6>
+        <img src="{{ url_for('static', filename=complaint.image_path) }}" alt="Complaint image" class="img-fluid rounded border" style="max-height: 320px;">
+        {% endif %}
+      </div>
+    </div>
+
+    {% if complaint.status == 'Resolved' and not feedback %}
+    <div class="panel-card mb-4">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Confirm resolution</h2>
+          <p class="panel-subtitle">Was this issue resolved to your satisfaction?</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <form method="POST" action="{{ url_for('student.submit_feedback', complaint_id=complaint.id) }}">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Rating</label>
+              <select name="rating" class="form-select" required>
+                <option value="">Select rating</option>
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Good</option>
+                <option value="3">3 - Average</option>
+                <option value="2">2 - Poor</option>
+                <option value="1">1 - Very poor</option>
+              </select>
+            </div>
+            <div class="col-md-8">
+              <label class="form-label">Comment (optional)</label>
+              <input type="text" name="comment" class="form-control" placeholder="Share your experience">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-brand mt-3">Submit Feedback</button>
+        </form>
+        <hr class="soft-hr">
+        <form method="POST" action="{{ url_for('student.reopen_complaint', complaint_id=complaint.id) }}">
+          <label class="form-label">Not resolved? Reopen this complaint</label>
+          <div class="d-flex gap-2">
+            <input type="text" name="reason" class="form-control" placeholder="Reason for reopening (optional)">
+            <button type="submit" class="btn btn-outline-danger">Reopen</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% elif feedback %}
+    <div class="panel-card mb-4">
+      <div class="panel-header"><div><h2 class="panel-title">Your feedback</h2></div></div>
+      <div class="panel-body">
+        <div class="rating-display mb-2">
+          {% for i in range(1, 6) %}
+            <i class="bi bi-star{% if i <= feedback.rating %}-fill text-warning{% endif %}"></i>
+          {% endfor %}
+          <span class="ms-2 text-muted">{{ feedback.rating }}/5</span>
+        </div>
+        <p class="mb-0 text-muted">{{ feedback.comment or 'No comment provided.' }}</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-4">
+    <div class="panel-card mb-4">
+      <div class="panel-header"><div><h2 class="panel-title">Status timeline</h2></div></div>
+      <div class="panel-body">
+        <div class="timeline">
+          {% for h in history %}
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <div class="timeline-title">{{ h.status }}</div>
+              <div class="timeline-text">{{ h.note }}</div>
+              <div class="timeline-time">{{ h.created_at.strftime('%b %d, %Y %H:%M') }}</div>
+            </div>
+          </div>
+          {% else %}
+          <p class="text-muted mb-0">No history yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-header"><div><h2 class="panel-title">Assignment</h2></div></div>
+      <div class="panel-body">
+        {% if assignment %}
+          <div class="detail-item mb-2"><span class="detail-label">Technician</span><span class="detail-value">{{ assignment.technician.name }}</span></div>
+          <div class="detail-item mb-2"><span class="detail-label">Assigned on</span><span class="detail-value">{{ assignment.assigned_at.strftime('%b %d, %Y %H:%M') }}</span></div>
+          <div class="detail-item mb-2"><span class="detail-label">Assignment status</span><span class="detail-value">{{ assignment.status }}</span></div>
+        {% else %}
+          <p class="text-muted mb-0">A technician will be assigned once your complaint is reviewed.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

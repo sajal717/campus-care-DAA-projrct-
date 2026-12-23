@@ -1,0 +1,329 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}Algorithm Lab - CampusCare{% endblock %}
+{% block breadcrumb %}{% if current_user.role == 'admin' %}Admin Portal{% else %}Technician Portal{% endif %}{% endblock %}
+{% block page_title %}Algorithm Lab{% endblock %}
+{% block notifications_url %}{% if current_user.role == 'admin' %}{{ url_for('admin.notifications') }}{% else %}{{ url_for('technician.notifications') }}{% endif %}{% endblock %}
+{% block sidebar_nav %}
+  {% if current_user.role == 'admin' %}
+  <a class="sidebar-link" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+  <a class="sidebar-link" href="{{ url_for('admin.complaints') }}"><i class="bi bi-clipboard-check"></i><span>Complaints</span></a>
+  <a class="sidebar-link" href="{{ url_for('admin.technicians') }}"><i class="bi bi-person-gear"></i><span>Technicians</span></a>
+  <a class="sidebar-link" href="{{ url_for('admin.departments') }}"><i class="bi bi-building"></i><span>Departments</span></a>
+  <a class="sidebar-link" href="{{ url_for('admin.locations') }}"><i class="bi bi-geo-alt"></i><span>Locations</span></a>
+  <a class="sidebar-link" href="{{ url_for('admin.analytics') }}"><i class="bi bi-bar-chart"></i><span>Analytics</span></a>
+  <a class="sidebar-link active" href="{{ url_for('algo.lab') }}"><i class="bi bi-cpu"></i><span>Algorithm Lab</span></a>
+  <a class="sidebar-link" href="{{ url_for('admin.notifications') }}"><i class="bi bi-bell"></i><span>Notifications</span></a>
+  {% else %}
+  <a class="sidebar-link" href="{{ url_for('technician.dashboard') }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+  <a class="sidebar-link" href="{{ url_for('technician.jobs') }}"><i class="bi bi-wrench-adjustable"></i><span>My Jobs</span></a>
+  <a class="sidebar-link" href="{{ url_for('technician.schedule') }}"><i class="bi bi-calendar-check"></i><span>Schedule</span></a>
+  <a class="sidebar-link active" href="{{ url_for('algo.lab') }}"><i class="bi bi-cpu"></i><span>Algorithm Lab</span></a>
+  <a class="sidebar-link" href="{{ url_for('technician.notifications') }}"><i class="bi bi-bell"></i><span>Notifications</span></a>
+  {% endif %}
+{% endblock %}
+{% block content %}
+<div class="algo-lab-header mb-4">
+  <div class="panel-card">
+    <div class="panel-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <h2 class="panel-title mb-1">Algorithm Lab</h2>
+        <p class="panel-subtitle mb-0">Run and visualize the algorithms used by CampusCare on real system data.</p>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <span class="algo-pill"><i class="bi bi-diagram-3 me-1"></i>Dijkstra</span>
+        <span class="algo-pill"><i class="bi bi-calendar2-range me-1"></i>Activity Selection</span>
+        <span class="algo-pill"><i class="bi bi-bag-check me-1"></i>0/1 Knapsack</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ul class="nav nav-pills algo-tabs mb-4" id="algoTabs" role="tablist">
+  <li class="nav-item"><button class="nav-link {% if active_tab|default('dijkstra') == 'dijkstra' %}active{% endif %}" data-bs-toggle="pill" data-bs-target="#tab-dijkstra" type="button"><i class="bi bi-diagram-3 me-1"></i>Dijkstra's Algorithm</button></li>
+  <li class="nav-item"><button class="nav-link {% if active_tab == 'activity' %}active{% endif %}" data-bs-toggle="pill" data-bs-target="#tab-activity" type="button"><i class="bi bi-calendar2-range me-1"></i>Activity Selection</button></li>
+  <li class="nav-item"><button class="nav-link {% if active_tab == 'knapsack' %}active{% endif %}" data-bs-toggle="pill" data-bs-target="#tab-knapsack" type="button"><i class="bi bi-bag-check me-1"></i>0/1 Knapsack</button></li>
+</ul>
+
+<div class="tab-content">
+  <!-- DIJKSTRA -->
+  <div class="tab-pane fade {% if active_tab|default('dijkstra') == 'dijkstra' %}show active{% endif %}" id="tab-dijkstra">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="panel-card">
+          <div class="panel-header"><div><h2 class="panel-title">Find shortest route</h2><p class="panel-subtitle">Compute shortest path between two campus locations</p></div></div>
+          <div class="panel-body">
+            <form method="POST" action="{{ url_for('algo.run_dijkstra') }}">
+              <div class="mb-3">
+                <label class="form-label">Start location (technician)</label>
+                <select name="start_id" class="form-select" required>
+                  <option value="">Select start</option>
+                  {% for l in locations %}<option value="{{ l.id }}" {% if dijkstra_result and dijkstra_result.start and dijkstra_result.start.id==l.id %}selected{% endif %}>{{ l.building }} - {{ l.room }}</option>{% endfor %}
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Destination (complaint location)</label>
+                <select name="end_id" class="form-select" required>
+                  <option value="">Select destination</option>
+                  {% for l in locations %}<option value="{{ l.id }}" {% if dijkstra_result and dijkstra_result.end and dijkstra_result.end.id==l.id %}selected{% endif %}>{{ l.building }} - {{ l.room }}</option>{% endfor %}
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Recommend technicians for complaint (optional)</label>
+                <select name="complaint_id" class="form-select">
+                  <option value="">None</option>
+                  {% for c in complaints %}<option value="{{ c.id }}" {% if dijkstra_result and dijkstra_result.selected_complaint and dijkstra_result.selected_complaint.id==c.id %}selected{% endif %}>{{ c.complaint_code }} - {{ c.title }}</option>{% endfor %}
+                </select>
+              </div>
+              <button class="btn btn-brand w-100" type="submit">Run Dijkstra</button>
+            </form>
+          </div>
+        </div>
+        <div class="panel-card mt-4">
+          <div class="panel-header"><div><h2 class="panel-title">Complexity</h2></div></div>
+          <div class="panel-body">
+            <div class="complexity-box">
+              <div class="complexity-row"><span>Time</span><code>O((V + E) log V)</code></div>
+              <div class="complexity-row"><span>Space</span><code>O(V + E)</code></div>
+              <p class="small text-muted mt-2 mb-0">V = locations, E = campus paths. Implemented with a min-heap priority queue. Used to find shortest technician route and to score technician recommendations.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <div class="panel-card mb-4">
+          <div class="panel-header"><div><h2 class="panel-title">Route result</h2><p class="panel-subtitle">Shortest path output</p></div></div>
+          <div class="panel-body">
+            {% if dijkstra_result %}
+              <div class="row g-3 mb-3">
+                <div class="col-md-4"><div class="result-kpi"><div class="result-kpi-label">From</div><div class="result-kpi-value small">{{ dijkstra_result.start.label() if dijkstra_result.start else '-' }}</div></div></div>
+                <div class="col-md-4"><div class="result-kpi"><div class="result-kpi-label">To</div><div class="result-kpi-value small">{{ dijkstra_result.end.label() if dijkstra_result.end else '-' }}</div></div></div>
+                <div class="col-md-4"><div class="result-kpi"><div class="result-kpi-label">Shortest distance</div><div class="result-kpi-value">{{ dijkstra_result.distance }}</div></div></div>
+              </div>
+              <h6 class="mb-2">Path</h6>
+              {% if dijkstra_result.path %}
+              <div class="route-visual">
+                {% for node in dijkstra_result.path %}
+                  <div class="route-node">
+                    <div class="route-node-dot">{{ loop.index }}</div>
+                    <div class="route-node-label">{{ node.building }}<small>{{ node.room }}</small></div>
+                  </div>
+                  {% if not loop.last %}<div class="route-connector"><i class="bi bi-arrow-right"></i></div>{% endif %}
+                {% endfor %}
+              </div>
+              {% else %}
+                <p class="text-muted mb-0">No path found.</p>
+              {% endif %}
+            {% else %}
+              <div class="empty-state py-4"><i class="bi bi-diagram-3"></i><p>Select locations and run Dijkstra to see the shortest route.</p></div>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if dijkstra_result and dijkstra_result.recommendations %}
+        <div class="panel-card">
+          <div class="panel-header"><div><h2 class="panel-title">Technician recommendations</h2><p class="panel-subtitle">For {{ dijkstra_result.selected_complaint.complaint_code }} ({{ dijkstra_result.selected_complaint.category }}) — ranked by skill match, distance, and workload</p></div></div>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead><tr><th>Rank</th><th>Technician</th><th>Skill match</th><th>Distance</th><th>Workload</th><th>Available</th><th>Score</th></tr></thead>
+              <tbody>
+                {% for r in dijkstra_result.recommendations %}
+                <tr class="{% if loop.index == 1 %}table-success-subtle{% endif %}">
+                  <td><span class="rank-badge">{{ loop.index }}</span></td>
+                  <td class="fw-semibold">{{ r.name }}</td>
+                  <td>{{ r.skill_match }}</td>
+                  <td>{{ r.distance }}</td>
+                  <td>{{ r.workload_hours }}h</td>
+                  <td>{% if r.is_available %}<span class="text-success">Yes</span>{% else %}<span class="text-danger">No</span>{% endif %}</td>
+                  <td class="text-muted">{{ r.score }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVITY SELECTION -->
+  <div class="tab-pane fade {% if active_tab == 'activity' %}show active{% endif %}" id="tab-activity">
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="panel-card">
+          <div class="panel-header"><div><h2 class="panel-title">Schedule jobs</h2><p class="panel-subtitle">Select maximum non-overlapping repair jobs</p></div></div>
+          <div class="panel-body">
+            <form method="POST" action="{{ url_for('algo.run_activity_selection') }}">
+              <div class="mb-3">
+                <label class="form-label">Load from technician's real jobs (optional)</label>
+                <select name="tech_id" class="form-select">
+                  <option value="">Manual entry below</option>
+                  {% for t in technicians %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}
+                </select>
+                <div class="form-text">If selected and no manual rows are filled, uses the technician's scheduled/assigned jobs.</div>
+              </div>
+              <div class="small fw-semibold mb-2">Or enter jobs manually</div>
+              {% for i in range(1,7) %}
+              <div class="job-input-row">
+                <div class="row g-2">
+                  <div class="col-4"><input name="job_code_{{i}}" class="form-control form-control-sm" placeholder="Code"></div>
+                  <div class="col-8"><input name="job_title_{{i}}" class="form-control form-control-sm" placeholder="Job {{i}} title"></div>
+                  <div class="col-6"><input type="datetime-local" name="job_start_{{i}}" class="form-control form-control-sm"></div>
+                  <div class="col-6"><input type="datetime-local" name="job_end_{{i}}" class="form-control form-control-sm"></div>
+                </div>
+              </div>
+              {% endfor %}
+              <button class="btn btn-brand w-100 mt-2" type="submit">Run Activity Selection</button>
+            </form>
+          </div>
+        </div>
+        <div class="panel-card mt-4">
+          <div class="panel-header"><div><h2 class="panel-title">Complexity</h2></div></div>
+          <div class="panel-body">
+            <div class="complexity-box">
+              <div class="complexity-row"><span>Time</span><code>O(n log n)</code></div>
+              <div class="complexity-row"><span>Space</span><code>O(n)</code></div>
+              <p class="small text-muted mt-2 mb-0">Sort jobs by finish time, then greedily pick the next job that starts after the last selected job finishes. Used to prevent scheduling conflicts and maximize completed repairs.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="panel-card">
+          <div class="panel-header"><div><h2 class="panel-title">Selection result</h2><p class="panel-subtitle">Maximum set of non-overlapping jobs</p></div></div>
+          <div class="panel-body">
+            {% if activity_error %}<div class="alert alert-warning">{{ activity_error }}</div>{% endif %}
+            {% if activity_result %}
+              <div class="row g-3 mb-3">
+                <div class="col-md-4"><div class="result-kpi"><div class="result-kpi-label">Total jobs</div><div class="result-kpi-value">{{ activity_result.total }}</div></div></div>
+                <div class="col-md-4"><div class="result-kpi"><div class="result-kpi-label">Selected</div><div class="result-kpi-value text-success">{{ activity_result.selected_count }}</div></div></div>
+                <div class="col-md-4"><div class="result-kpi"><div class="result-kpi-label">Rejected/Conflict</div><div class="result-kpi-value text-danger">{{ activity_result.rejected_count }}</div></div></div>
+              </div>
+
+              <h6 class="mb-2">Selected jobs</h6>
+              <div class="table-responsive mb-3">
+                <table class="table table-sm align-middle">
+                  <thead><tr><th>Code</th><th>Title</th><th>Start</th><th>End</th></tr></thead>
+                  <tbody>
+                    {% for j in activity_result.selected %}
+                    <tr class="table-success-subtle"><td class="fw-semibold">{{ j.complaint_code }}</td><td>{{ j.title }}</td><td>{{ j.start_time }}</td><td>{{ j.end_time }}</td></tr>
+                    {% else %}<tr><td colspan="4" class="text-muted">None selected.</td></tr>{% endfor %}
+                  </tbody>
+                </table>
+              </div>
+
+              <h6 class="mb-2">Rejected / conflicting jobs</h6>
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead><tr><th>Code</th><th>Title</th><th>Start</th><th>End</th><th>Reason</th></tr></thead>
+                  <tbody>
+                    {% for j in activity_result.rejected %}
+                    <tr class="table-danger-subtle"><td class="fw-semibold">{{ j.complaint_code }}</td><td>{{ j.title }}</td><td>{{ j.start_time }}</td><td>{{ j.end_time }}</td><td class="small text-muted">{{ j.reason }}</td></tr>
+                    {% else %}<tr><td colspan="5" class="text-muted">No conflicts.</td></tr>{% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <div class="empty-state py-4"><i class="bi bi-calendar2-range"></i><p>Provide jobs and run the algorithm to see the optimal non-overlapping schedule.</p></div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KNAPSACK -->
+  <div class="tab-pane fade {% if active_tab == 'knapsack' %}show active{% endif %}" id="tab-knapsack">
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="panel-card">
+          <div class="panel-header"><div><h2 class="panel-title">Optimize repair tasks</h2><p class="panel-subtitle">Select best tasks within available hours</p></div></div>
+          <div class="panel-body">
+            <form method="POST" action="{{ url_for('algo.run_knapsack') }}">
+              <div class="mb-3">
+                <label class="form-label">Available technician hours (capacity)</label>
+                <input type="number" name="capacity" class="form-control" min="1" max="24" value="{{ knapsack_capacity or 8 }}">
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Load tasks from database complaints</label>
+                <select name="source" class="form-select">
+                  <option value="manual">Manual entry below</option>
+                  <option value="db">Use active complaints from database</option>
+                </select>
+              </div>
+              <div class="small fw-semibold mb-2">Or enter tasks manually</div>
+              {% for i in range(1,7) %}
+              <div class="job-input-row">
+                <div class="row g-2">
+                  <div class="col-3"><input name="task_code_{{i}}" class="form-control form-control-sm" placeholder="Code"></div>
+                  <div class="col-5"><input name="task_title_{{i}}" class="form-control form-control-sm" placeholder="Task {{i}} title"></div>
+                  <div class="col-2"><input type="number" name="task_duration_{{i}}" class="form-control form-control-sm" min="1" placeholder="Hrs"></div>
+                  <div class="col-2">
+                    <select name="task_priority_{{i}}" class="form-select form-select-sm">
+                      <option>Low</option><option selected>Medium</option><option>High</option><option>Critical</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+              <button class="btn btn-brand w-100 mt-2" type="submit">Run Knapsack</button>
+            </form>
+          </div>
+        </div>
+        <div class="panel-card mt-4">
+          <div class="panel-header"><div><h2 class="panel-title">Complexity</h2></div></div>
+          <div class="panel-body">
+            <div class="complexity-box">
+              <div class="complexity-row"><span>Time</span><code>O(n × W)</code></div>
+              <div class="complexity-row"><span>Space</span><code>O(n × W)</code></div>
+              <p class="small text-muted mt-2 mb-0">n = number of tasks, W = available hours. Dynamic programming table picks the highest-priority combination that fits within capacity. Used to optimize a technician's daily repair plan.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="panel-card">
+          <div class="panel-header"><div><h2 class="panel-title">Optimization result</h2><p class="panel-subtitle">Best task combination within available hours</p></div></div>
+          <div class="panel-body">
+            {% if knapsack_error %}<div class="alert alert-warning">{{ knapsack_error }}</div>{% endif %}
+            {% if knapsack_result %}
+              <div class="row g-3 mb-3">
+                <div class="col-md-3"><div class="result-kpi"><div class="result-kpi-label">Capacity</div><div class="result-kpi-value">{{ knapsack_result.capacity }}h</div></div></div>
+                <div class="col-md-3"><div class="result-kpi"><div class="result-kpi-label">Used hours</div><div class="result-kpi-value">{{ knapsack_result.total_weight }}h</div></div></div>
+                <div class="col-md-3"><div class="result-kpi"><div class="result-kpi-label">Remaining</div><div class="result-kpi-value">{{ knapsack_result.remaining_hours }}h</div></div></div>
+                <div class="col-md-3"><div class="result-kpi"><div class="result-kpi-label">Total value</div><div class="result-kpi-value text-success">{{ knapsack_result.total_value }}</div></div></div>
+              </div>
+
+              <h6 class="mb-2">Selected tasks</h6>
+              <div class="table-responsive mb-3">
+                <table class="table table-sm align-middle">
+                  <thead><tr><th>Code</th><th>Title</th><th>Priority</th><th>Duration</th><th>Value</th></tr></thead>
+                  <tbody>
+                    {% for t in knapsack_result.selected %}
+                    <tr class="table-success-subtle"><td class="fw-semibold">{{ t.complaint_code }}</td><td>{{ t.title }}</td><td><span class="priority-pill priority-{{ t.priority|lower }}">{{ t.priority }}</span></td><td>{{ t.duration_hours }}h</td><td>{{ t.value }}</td></tr>
+                    {% else %}<tr><td colspan="5" class="text-muted">No tasks selected.</td></tr>{% endfor %}
+                  </tbody>
+                </table>
+              </div>
+
+              <h6 class="mb-2">Not selected (deferred)</h6>
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead><tr><th>Code</th><th>Title</th><th>Priority</th><th>Duration</th><th>Value</th></tr></thead>
+                  <tbody>
+                    {% for t in knapsack_result.rejected %}
+                    <tr><td class="fw-semibold">{{ t.complaint_code }}</td><td>{{ t.title }}</td><td><span class="priority-pill priority-{{ t.priority|lower }}">{{ t.priority }}</span></td><td>{{ t.duration_hours }}h</td><td>{{ t.value }}</td></tr>
+                    {% else %}<tr><td colspan="5" class="text-muted">All tasks were selected.</td></tr>{% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <div class="empty-state py-4"><i class="bi bi-bag-check"></i><p>Enter tasks and capacity, then run knapsack to see the optimal selection.</p></div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

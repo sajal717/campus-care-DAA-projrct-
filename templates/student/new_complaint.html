@@ -1,0 +1,93 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}New Complaint - CampusCare{% endblock %}
+{% block breadcrumb %}Student Portal{% endblock %}
+{% block page_title %}Submit a Complaint{% endblock %}
+{% block notifications_url %}{{ url_for('student.notifications') }}{% endblock %}
+{% block sidebar_nav %}
+  <a class="sidebar-link" href="{{ url_for('student.dashboard') }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+  <a class="sidebar-link" href="{{ url_for('student.complaints') }}"><i class="bi bi-clipboard-check"></i><span>My Complaints</span></a>
+  <a class="sidebar-link active" href="{{ url_for('student.new_complaint') }}"><i class="bi bi-plus-circle"></i><span>New Complaint</span></a>
+  <a class="sidebar-link" href="{{ url_for('student.notifications') }}"><i class="bi bi-bell"></i><span>Notifications</span></a>
+{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Report an issue</h2>
+          <p class="panel-subtitle">Provide the details below so we can resolve it quickly.</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <form method="POST" enctype="multipart/form-data">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label">Complaint title <span class="text-danger">*</span></label>
+              <input type="text" name="title" class="form-control" placeholder="e.g. Projector not working in Lab 101" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Category <span class="text-danger">*</span></label>
+              <select name="category" class="form-select" required>
+                <option value="">Select category</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Department <span class="text-danger">*</span></label>
+              <select name="department_id" class="form-select" required>
+                <option value="">Select department</option>
+                {% for d in departments %}
+                <option value="{{ d.id }}">{{ d.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Location <span class="text-danger">*</span></label>
+              <select name="location_id" class="form-select" required>
+                <option value="">Select location</option>
+                {% for l in locations %}
+                <option value="{{ l.id }}">{{ l.building }} - {{ l.room }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">Severity</label>
+              <select name="severity" class="form-select">
+                <option>Low</option>
+                <option selected>Medium</option>
+                <option>High</option>
+                <option>Critical</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">Impact</label>
+              <select name="impact" class="form-select">
+                <option>Low</option>
+                <option selected>Medium</option>
+                <option>High</option>
+                <option>Critical</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Description <span class="text-danger">*</span></label>
+              <textarea name="description" class="form-control" rows="5" placeholder="Describe the issue, when it started, and any helpful details..." required></textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Attach image (optional)</label>
+              <input type="file" name="image" class="form-control" accept="image/*">
+              <div class="form-text">PNG, JPG, JPEG, GIF or WEBP. Max 5MB.</div>
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-brand">Submit Complaint</button>
+            <a href="{{ url_for('student.complaints') }}" class="btn btn-light border">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

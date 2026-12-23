@@ -1,0 +1,114 @@
+﻿{% extends "layouts/dashboard_base.html" %}
+{% block title %}Dashboard - CampusCare{% endblock %}
+{% block breadcrumb %}Student Portal{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block notifications_url %}{{ url_for('student.notifications') }}{% endblock %}
+{% block sidebar_nav %}
+  <a class="sidebar-link active" href="{{ url_for('student.dashboard') }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+  <a class="sidebar-link" href="{{ url_for('student.complaints') }}"><i class="bi bi-clipboard-check"></i><span>My Complaints</span></a>
+  <a class="sidebar-link" href="{{ url_for('student.new_complaint') }}"><i class="bi bi-plus-circle"></i><span>New Complaint</span></a>
+  <a class="sidebar-link" href="{{ url_for('student.notifications') }}"><i class="bi bi-bell"></i><span>Notifications</span></a>
+{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('student.new_complaint') }}" class="btn btn-brand btn-sm d-none d-md-inline-flex"><i class="bi bi-plus-lg me-1"></i>New Complaint</a>
+{% endblock %}
+{% block content %}
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-xl-4">
+    <div class="stat-card">
+      <div class="stat-icon bg-soft-blue"><i class="bi bi-clipboard-data"></i></div>
+      <div>
+        <div class="stat-label">Total complaints</div>
+        <div class="stat-value">{{ total }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-4">
+    <div class="stat-card">
+      <div class="stat-icon bg-soft-amber"><i class="bi bi-hourglass-split"></i></div>
+      <div>
+        <div class="stat-label">Open</div>
+        <div class="stat-value">{{ open_count }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-4">
+    <div class="stat-card">
+      <div class="stat-icon bg-soft-green"><i class="bi bi-check2-circle"></i></div>
+      <div>
+        <div class="stat-label">Resolved</div>
+        <div class="stat-value">{{ resolved }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Recent complaints</h2>
+          <p class="panel-subtitle">Your latest submitted issues</p>
+        </div>
+        <a href="{{ url_for('student.complaints') }}" class="btn btn-sm btn-outline-brand">View all</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in recent %}
+            <tr>
+              <td><a class="fw-semibold link-brand" href="{{ url_for('student.complaint_detail', complaint_id=c.id) }}">{{ c.complaint_code }}</a></td>
+              <td>{{ c.title }}</td>
+              <td><span class="text-muted">{{ c.category }}</span></td>
+              <td><span class="status-pill status-{{ c.status|lower|replace(' ', '-') }}">{{ c.status }}</span></td>
+              <td class="text-muted">{{ c.created_at.strftime('%b %d, %Y') }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center py-4 text-muted">No complaints yet. <a href="{{ url_for('student.new_complaint') }}">Submit your first complaint</a>.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="panel-card h-100">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Notifications</h2>
+          <p class="panel-subtitle">Latest updates</p>
+        </div>
+      </div>
+      <div class="notif-list">
+        {% for n in unread %}
+          <div class="notif-item">
+            <div class="notif-icon"><i class="bi bi-bell"></i></div>
+            <div>
+              <div class="notif-text">{{ n.message }}</div>
+              <div class="notif-time">{{ n.created_at.strftime('%b %d, %H:%M') }}</div>
+            </div>
+          </div>
+        {% else %}
+          <div class="empty-mini">
+            <i class="bi bi-check2-circle"></i>
+            <p>You're all caught up.</p>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="panel-footer-link">
+        <a href="{{ url_for('student.notifications') }}">View all notifications <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

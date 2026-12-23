@@ -1,0 +1,51 @@
+{% extends "layouts/dashboard_base.html" %}
+{% block title %}Locations - CampusCare{% endblock %}
+{% block breadcrumb %}Admin Portal{% endblock %}
+{% block page_title %}Campus Locations{% endblock %}
+{% block notifications_url %}{{ url_for('admin.notifications') }}{% endblock %}
+{% block sidebar_nav %}
+  <a class="sidebar-link " href="{ url_for('admin.dashboard') }"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+  <a class="sidebar-link " href="{ url_for('admin.complaints') }"><i class="bi bi-clipboard-check"></i><span>Complaints</span></a>
+  <a class="sidebar-link " href="{ url_for('admin.technicians') }"><i class="bi bi-person-gear"></i><span>Technicians</span></a>
+  <a class="sidebar-link " href="{ url_for('admin.departments') }"><i class="bi bi-building"></i><span>Departments</span></a>
+  <a class="sidebar-link active" href="{ url_for('admin.locations') }"><i class="bi bi-geo-alt"></i><span>Locations</span></a>
+  <a class="sidebar-link " href="{ url_for('admin.analytics') }"><i class="bi bi-bar-chart"></i><span>Analytics</span></a>
+  <a class="sidebar-link " href="{ url_for('algo.lab') }"><i class="bi bi-cpu"></i><span>Algorithm Lab</span></a>
+  <a class="sidebar-link " href="{ url_for('admin.notifications') }"><i class="bi bi-bell"></i><span>Notifications</span></a>
+{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="panel-card">
+      <div class="panel-header"><div><h2 class="panel-title">Add location</h2><p class="panel-subtitle">Add a building/room used for routing</p></div></div>
+      <div class="panel-body">
+        <form method="POST">
+          <div class="mb-3"><label class="form-label">Building</label><input name="building" class="form-control" required placeholder="e.g. Main Block"></div>
+          <div class="mb-3"><label class="form-label">Room</label><input name="room" class="form-control" required placeholder="e.g. Lab 101"></div>
+          <div class="mb-3"><label class="form-label">Floor</label><input name="floor" class="form-control" placeholder="e.g. 1"></div>
+          <div class="row">
+            <div class="col-6 mb-3"><label class="form-label">Map X</label><input name="x" type="number" step="any" class="form-control" value="0"></div>
+            <div class="col-6 mb-3"><label class="form-label">Map Y</label><input name="y" type="number" step="any" class="form-control" value="0"></div>
+          </div>
+          <button class="btn btn-brand w-100" type="submit">Add Location</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="panel-card">
+      <div class="panel-header"><div><h2 class="panel-title">All locations</h2><p class="panel-subtitle">Used for complaint location and route recommendations</p></div></div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Building</th><th>Room</th><th>Floor</th><th>X</th><th>Y</th></tr></thead>
+          <tbody>
+            {% for l in locations %}
+            <tr><td class="fw-semibold">{{ l.building }}</td><td>{{ l.room }}</td><td class="text-muted">{{ l.floor or '-' }}</td><td class="text-muted">{{ l.x }}</td><td class="text-muted">{{ l.y }}</td></tr>
+            {% else %}<tr><td colspan="5" class="text-center py-3 text-muted">No locations.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

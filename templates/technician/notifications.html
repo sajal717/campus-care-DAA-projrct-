@@ -4,11 +4,11 @@
 {% block page_title %}Notifications{% endblock %}
 {% block notifications_url %}{{ url_for('technician.notifications') }}{% endblock %}
 {% block sidebar_nav %}
-  <a class="sidebar-link " href="{ url_for('technician.dashboard') }"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
-  <a class="sidebar-link " href="{ url_for('technician.jobs') }"><i class="bi bi-wrench-adjustable"></i><span>My Jobs</span></a>
-  <a class="sidebar-link " href="{ url_for('technician.schedule') }"><i class="bi bi-calendar-check"></i><span>Schedule</span></a>
-  <a class="sidebar-link " href="{ url_for('algo.lab') }"><i class="bi bi-cpu"></i><span>Algorithm Lab</span></a>
-  <a class="sidebar-link active" href="{ url_for('technician.notifications') }"><i class="bi bi-bell"></i><span>Notifications</span></a>
+  <a class="sidebar-link " href="{{ url_for('technician.dashboard') }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+  <a class="sidebar-link " href="{{ url_for('technician.jobs') }}"><i class="bi bi-wrench-adjustable"></i><span>My Jobs</span></a>
+  <a class="sidebar-link " href="{{ url_for('technician.schedule') }}"><i class="bi bi-calendar-check"></i><span>Schedule</span></a>
+  <a class="sidebar-link " href="{{ url_for('algo.lab') }}"><i class="bi bi-cpu"></i><span>Algorithm Lab</span></a>
+  <a class="sidebar-link active" href="{{ url_for('technician.notifications') }}"><i class="bi bi-bell"></i><span>Notifications</span></a>
 {% endblock %}
 {% block topbar_actions %}
 <form method="POST" action="{{ url_for('technician.read_all_notifications') }}"><button class="btn btn-light border btn-sm" type="submit">Mark all as read</button></form>

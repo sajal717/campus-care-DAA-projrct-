@@ -80,11 +80,13 @@ python app.py
 Open: http://127.0.0.1:5000
 
 ## Demo Accounts (seeded automatically)
-- **Admin:** dmin@campuscare.edu / dmin123
-- **Technician:** li.tech@campuscare.edu / 	ech123
-- **Technician:** sara.tech@campuscare.edu / 	ech123
-- **Technician:** usman.tech@campuscare.edu / 	ech123
+- **Admin:** admin@campuscare.edu / admin123
 - **Student:** student@campuscare.edu / student123
+- **Technician (IT/Networking, Admin Block/Server Room, workload 2h):** ali.tech@campuscare.edu / tech123
+- **Technician (IT/Networking, Library/IT Room, workload 1h):** usman.tech@campuscare.edu / tech123
+- **Technician (Electrical/HVAC, Engineering Block/Workshop 1, workload 4h):** sara.tech@campuscare.edu / tech123
+- **Technician (Electrical/HVAC, Main Block/Office 201, workload 3h):** hamza.tech@campuscare.edu / tech123
+- **Technician (Plumbing/Civil, Hostel Block/Maintenance Room, workload 1h):** bilal.tech@campuscare.edu / tech123
 
 ## Workflow
 1. Student submits complaint (gets unique ID like CC-YYYYMM-XXXXXX).

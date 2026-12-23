@@ -4,14 +4,14 @@
 {% block page_title %}Analytics{% endblock %}
 {% block notifications_url %}{{ url_for('admin.notifications') }}{% endblock %}
 {% block sidebar_nav %}
-  <a class="sidebar-link " href="{ url_for('admin.dashboard') }"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
-  <a class="sidebar-link " href="{ url_for('admin.complaints') }"><i class="bi bi-clipboard-check"></i><span>Complaints</span></a>
-  <a class="sidebar-link " href="{ url_for('admin.technicians') }"><i class="bi bi-person-gear"></i><span>Technicians</span></a>
-  <a class="sidebar-link " href="{ url_for('admin.departments') }"><i class="bi bi-building"></i><span>Departments</span></a>
-  <a class="sidebar-link " href="{ url_for('admin.locations') }"><i class="bi bi-geo-alt"></i><span>Locations</span></a>
-  <a class="sidebar-link active" href="{ url_for('admin.analytics') }"><i class="bi bi-bar-chart"></i><span>Analytics</span></a>
-  <a class="sidebar-link " href="{ url_for('algo.lab') }"><i class="bi bi-cpu"></i><span>Algorithm Lab</span></a>
-  <a class="sidebar-link " href="{ url_for('admin.notifications') }"><i class="bi bi-bell"></i><span>Notifications</span></a>
+  <a class="sidebar-link " href="{{ url_for('admin.dashboard') }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+  <a class="sidebar-link " href="{{ url_for('admin.complaints') }}"><i class="bi bi-clipboard-check"></i><span>Complaints</span></a>
+  <a class="sidebar-link " href="{{ url_for('admin.technicians') }}"><i class="bi bi-person-gear"></i><span>Technicians</span></a>
+  <a class="sidebar-link " href="{{ url_for('admin.departments') }}"><i class="bi bi-building"></i><span>Departments</span></a>
+  <a class="sidebar-link " href="{{ url_for('admin.locations') }}"><i class="bi bi-geo-alt"></i><span>Locations</span></a>
+  <a class="sidebar-link active" href="{{ url_for('admin.analytics') }}"><i class="bi bi-bar-chart"></i><span>Analytics</span></a>
+  <a class="sidebar-link " href="{{ url_for('algo.lab') }}"><i class="bi bi-cpu"></i><span>Algorithm Lab</span></a>
+  <a class="sidebar-link " href="{{ url_for('admin.notifications') }}"><i class="bi bi-bell"></i><span>Notifications</span></a>
 {% endblock %}
 {% block content %}
 <div class="row g-4 mb-4">
